@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WIP · Tech Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:          #0c0c10;
+      --surface:     #13131a;
+      --surface-2:   #1b1b24;
+      --surface-3:   #22222e;
+      --border:      #2a2a38;
+      --border-2:    #38384a;
+      --text:        #dddde8;
+      --text-muted:  #5f5f78;
+      --text-dim:    #9494b0;
+      --green:       #22c55e;
+      --green-bg:    rgba(34,197,94,.10);
+      --yellow:      #eab308;
+      --yellow-bg:   rgba(234,179,8,.10);
+      --red:         #ef4444;
+      --red-bg:      rgba(239,68,68,.10);
+      --blue:        #60a5fa;
+      --blue-bg:     rgba(96,165,250,.10);
+      --orange:      #fb923c;
+      --orange-bg:   rgba(251,146,60,.10);
+      --purple:      #c084fc;
+      --purple-bg:   rgba(192,132,252,.10);
+      --r:           6px;
+      --r-sm:        4px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 14px 16px 20px;
+    }
+
+    .hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .hd-left { display: flex; align-items: center; gap: 9px; }
+    .hd-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .live-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: blink 2.4s ease-in-out infinite;
+      transition: background .3s;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+    .btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 3px 10px;
+      border-radius: var(--r-sm);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      cursor: pointer;
+      transition: border-color .15s, color .15s;
+    }
+    .btn:hover { border-color: var(--border-2); color: var(--text); }
+
+    /* ── SETUP SCREEN ── */
+    .setup {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 24px 20px;
+      max-width: 480px;
+    }
+    .setup-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .setup-desc {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+    .setup-desc a { color: var(--blue); }
+    .field-lbl {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+    .token-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border-2);
+      border-radius: var(--r-sm);
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      padding: 8px 11px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .token-input:focus { border-color: var(--blue); }
+    .token-input::placeholder { color: var(--text-muted); }
+    .setup-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+    .btn-primary {
+      margin-top: 16px;
+      width: 100%;
+      background: var(--blue);
+      border: none;
+      border-radius: var(--r-sm);
+      color: #fff;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .btn-primary:hover { opacity: .85; }
+    .setup-err {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--red);
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    .privacy-note {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: var(--green-bg);
+      border: 1px solid rgba(34,197,94,.2);
+      border-radius: var(--r-sm);
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+    .privacy-note strong { color: var(--green); }
+
+    /* ── LOADING / ERROR ── */
+    .msg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      padding: 44px 20px;
+      color: var(--text-muted);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+    }
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid var(--border-2);
+      border-top-color: var(--text-dim);
+      border-radius: 50%;
+      animation: spin .75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── TEAM CARD ── */
+    .team-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px;
+      margin-bottom: 10px;
+    }
+    .team-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .metric-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .metric-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 36px;
+      font-weight: 600;
+      line-height: 1;
+    }
+    .metric-sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .pill.green  { background: var(--green-bg);  color: var(--green); }
+    .pill.yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .pill.red    { background: var(--red-bg);    color: var(--red); }
+
+    .delta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--red);
+      margin-top: 5px;
+    }
+    .bar-wrap { background: var(--surface-2); border-radius: 2px; height: 3px; overflow: hidden; }
+    .bar { height: 100%; border-radius: 2px; transition: width .5s cubic-bezier(.4,0,.2,1); }
+    .bar.green  { background: var(--green); }
+    .bar.yellow { background: var(--yellow); }
+    .bar.red    { background: var(--red); }
+
+    .cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 14px;
+    }
+    .col-block {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 10px 11px;
+      transition: border-color .2s, background .2s;
+    }
+    .col-block.alert { border-color: var(--purple); background: var(--purple-bg); }
+    .col-name {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: .02em;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .col-name .tri { color: var(--purple); font-size: 9px; }
+    .col-pts { font-family: 'IBM Plex Mono', monospace; font-size: 22px; font-weight: 600; line-height: 1; }
+    .col-cards { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+    .col-pct { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--purple); margin-top: 4px; }
+
+    /* ── SECTIONS ── */
+    .section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 7px; overflow: hidden; }
+    .sec-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      cursor: pointer;
+      user-select: none;
+      transition: background .15s;
+    }
+    .sec-hd:hover { background: var(--surface-2); }
+    .sec-left { display: flex; align-items: center; gap: 9px; }
+    .avatar {
+      width: 27px; height: 27px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px; font-weight: 600;
+      flex-shrink: 0;
+    }
+    .dev-name-lbl { font-weight: 500; font-size: 13px; }
+    .sec-right { display: flex; align-items: center; gap: 8px; }
+    .dev-pts-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-dim); }
+    .chev { color: var(--text-muted); font-size: 9px; transition: transform .2s; display: inline-block; }
+    .chev.open { transform: rotate(90deg); }
+    .sec-body { padding: 0 14px 13px; border-top: 1px solid var(--border); }
+
+    .dev-bar-wrap { padding: 12px 0 9px; }
+    .dev-bar-lbl { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .dev-bar-lbl span { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--text-muted); }
+    .dev-bar-lbl .val { font-weight: 500; }
+    .bar-scale { display: flex; justify-content: space-between; margin-top: 4px; }
+    .bar-scale span { font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--text-muted); }
+
+    .card-list { display: flex; flex-direction: column; gap: 3px; }
+    .card-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px;
+      background: var(--surface-2);
+      border-radius: var(--r-sm);
+      border: 1px solid transparent;
+      transition: border-color .1s;
+    }
+    .card-item:hover { border-color: var(--border); }
+    .card-lbl { font-size: 12px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; }
+    .card-r { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .badge { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 10px; font-weight: 500; letter-spacing: .02em; white-space: nowrap; }
+    .b-dev   { background: var(--blue-bg);   color: var(--blue); }
+    .b-ajust { background: var(--orange-bg); color: var(--orange); }
+    .b-valid { background: var(--purple-bg); color: var(--purple); }
+
+    .pts-n { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: var(--text-dim); min-width: 18px; text-align: right; }
+
+    .warn-sec { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 7px; overflow: hidden; }
+    .warn-hd { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; cursor: pointer; transition: background .15s; }
+    .warn-hd:hover { background: var(--surface-2); }
+    .warn-title { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--yellow); font-weight: 500; }
+    .warn-cnt { font-family: 'IBM Plex Mono', monospace; font-size: 10px; background: var(--yellow-bg); color: var(--yellow); padding: 1px 7px; border-radius: 3px; }
+    .warn-body { padding: 0 14px 12px; border-top: 1px solid var(--border); }
+
+    .empty { display: flex; flex-direction: column; align-items: center; padding: 52px 20px; text-align: center; color: var(--text-muted); }
+    .empty-icon { font-size: 28px; margin-bottom: 11px; opacity: .35; }
+    .empty-title { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500; color: var(--text-dim); margin-bottom: 4px; }
+    .empty-sub { font-size: 12px; }
+
+    .ft { margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .ft-ts { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--text-muted); }
+    .ft-cnt { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--text-muted); background: var(--surface-2); padding: 2px 8px; border-radius: 3px; }
+    .ft-reset { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--text-muted); cursor: pointer; text-decoration: underline; background: none; border: none; }
+    .ft-reset:hover { color: var(--text); }
+
+    .sec-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); margin: 14px 0 7px; }
+
+    @media (max-width: 480px) {
+      .cols { grid-template-columns: 1fr 1fr; }
+      .cols .col-block:last-child { grid-column: span 2; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hd">
+  <div class="hd-left">
+    <div class="live-dot" id="dot"></div>
+    <span class="hd-title">WIP · Tech Board</span>
+  </div>
+  <button class="btn" id="refreshBtn" onclick="init()" style="display:none">↻ atualizar</button>
+</div>
+
+<div id="app"></div>
+
+<script>
+// ================================================================
+// ⚙️  CONFIG — edite somente este bloco se precisar ajustar
+// ================================================================
+const CONFIG = {
+  DATABASE_ID: '317dd48b-18f7-81d8-842e-000bccc52f49',
+
+  CAPACITY: {
+    'Leandro':  30,
+    'Thâmiris': 20,
+    TEAM:       50,
+  },
+
+  WIP_STATUSES: ['Em desenvolvimento', 'Ajustes', 'Em validação'],
+
+  VALIDATION_ALERT: 0.40,
+
+  // Chave usada no localStorage para salvar o token no navegador
+  STORAGE_KEY: 'notion_wip_token',
+};
+// ================================================================
+
+const CORS_PROXY = 'https://corsproxy.io/?url=';
+
+// ── Token management ───────────────────────────────────────────
+
+function getToken() {
+  return localStorage.getItem(CONFIG.STORAGE_KEY) ?? '';
+}
+
+function saveToken(t) {
+  localStorage.setItem(CONFIG.STORAGE_KEY, t.trim());
+}
+
+function clearToken() {
+  localStorage.removeItem(CONFIG.STORAGE_KEY);
+}
+
+// ── Helpers ────────────────────────────────────────────────────
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function alertCls(pts, cap) {
+  const r = pts / cap;
+  return r <= .80 ? 'green' : r <= 1 ? 'yellow' : 'red';
+}
+
+function alertLabel(pts, cap) {
+  const r = pts / cap;
+  return r <= .80 ? '● dentro do limite' : r <= 1 ? '● próximo do limite' : '● acima do limite';
+}
+
+function badgeCls(status) {
+  if (status === 'Em desenvolvimento') return 'b-dev';
+  if (status === 'Ajustes')           return 'b-ajust';
+  if (status === 'Em validação')      return 'b-valid';
+  return '';
+}
+
+function bar(pts, cap, cls) {
+  const pct = Math.min((pts / cap) * 100, 100).toFixed(1);
+  return `<div class="bar-wrap"><div class="bar ${cls}" style="width:${pct}%"></div></div>`;
+}
+
+function cardList(cards) {
+  if (!cards.length)
+    return `<p style="color:var(--text-muted);font-size:11px;padding:9px 0 0">Nenhum card.</p>`;
+  return `<div class="card-list">${cards.map(c => `
+    <div class="card-item">
+      <span class="card-lbl" title="${esc(c.name)}">${esc(c.name)}</span>
+      <div class="card-r">
+        <span class="badge ${badgeCls(c.status)}">${esc(c.status ?? '?')}</span>
+        <span class="pts-n">${c.pts ?? '—'}</span>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function toggle(id) {
+  const body = document.getElementById('body-' + id);
+  const chev = document.getElementById('chev-' + id);
+  if (!body) return;
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  if (chev) chev.className = open ? 'chev' : 'chev open';
+}
+
+// ── Notion API ─────────────────────────────────────────────────
+
+async function fetchWIP(token) {
+  const endpoint = `https://api.notion.com/v1/databases/${CONFIG.DATABASE_ID}/query`;
+  const headers = {
+    'Authorization': `Bearer ${token}`,
+    'Notion-Version': '2022-06-28',
+    'Content-Type': 'application/json',
+  };
+  const filter = {
+    or: CONFIG.WIP_STATUSES.map(s => ({
+      property: 'Status',
+      status: { equals: s },
+    })),
+  };
+
+  let all = [], cursor;
+  do {
+    const body = { filter, page_size: 100 };
+    if (cursor) body.start_cursor = cursor;
+    const res = await fetch(CORS_PROXY + encodeURIComponent(endpoint), {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      throw new Error(`Notion API ${res.status} — ${txt.slice(0, 200)}`);
+    }
+    const data = await res.json();
+    all = all.concat(data.results);
+    cursor = data.has_more ? data.next_cursor : undefined;
+  } while (cursor);
+
+  return all;
+}
+
+function parsePage(page) {
+  const props = page.properties;
+  let name = '(sem título)';
+  for (const key of Object.keys(props)) {
+    if (props[key].type === 'title' && props[key].title?.length) {
+      name = props[key].title.map(t => t.plain_text).join('');
+      break;
+    }
+  }
+  const status    = props['Status']?.status?.name ?? null;
+  const pts       = props['Story points']?.number ?? null;
+  const people    = props['Responsável Tech']?.people ?? [];
+  const assignees = people.map(p => p.name ?? p.id);
+  return { id: page.id, name, status, pts, assignees };
+}
+
+// ── Setup screen ───────────────────────────────────────────────
+
+function showSetup(errorMsg) {
+  document.getElementById('refreshBtn').style.display = 'none';
+  const dot = document.getElementById('dot');
+  dot.style.background = 'var(--yellow)';
+  dot.style.animation  = 'none';
+
+  document.getElementById('app').innerHTML = `
+    <div class="setup">
+      <div class="setup-title">⚙ Configure o token do Notion</div>
+      <div class="setup-desc">
+        Para carregar os dados do board, o painel precisa do seu token de integração Notion.<br>
+        Ele ficará salvo <strong>só neste navegador</strong> — nunca vai para o GitHub.
+      </div>
+
+      <label class="field-lbl" for="tkInput">Token de integração</label>
+      <input
+        id="tkInput"
+        class="token-input"
+        type="password"
+        placeholder="secret_xxxxxxxxxxxxxxxx"
+        value=""
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <div class="setup-hint">
+        Crie o token em <strong>notion.so/my-integrations</strong> e compartilhe o banco
+        "Tarefas" com a integração antes de colar aqui.
+      </div>
+
+      ${errorMsg ? `<div class="setup-err">✕ ${esc(errorMsg)}</div>` : ''}
+
+      <button class="btn-primary" onclick="handleTokenSubmit()">Salvar e carregar painel</button>
+
+      <div class="privacy-note">
+        <strong>Privacidade:</strong> o token é salvo no <em>localStorage</em> do seu navegador,
+        no seu computador. Ele não está no código-fonte nem no GitHub.
+        Se quiser apagá-lo, clique em "Redefinir token" no rodapé do painel.
+      </div>
+    </div>`;
+
+  // allow Enter key
+  setTimeout(() => {
+    document.getElementById('tkInput')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleTokenSubmit();
+    });
+  }, 50);
+}
+
+async function handleTokenSubmit() {
+  const input = document.getElementById('tkInput');
+  const token = input?.value?.trim();
+  if (!token) {
+    showSetup('Cole o token antes de continuar.');
+    return;
+  }
+  saveToken(token);
+  await init();
+}
+
+// ── Render ─────────────────────────────────────────────────────
+
+function render(cards) {
+  const app = document.getElementById('app');
+
+  if (!cards.length) {
+    app.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">✓</div>
+        <div class="empty-title">Nenhum item em andamento</div>
+        <div class="empty-sub">O board está limpo — nada em WIP nos status monitorados.</div>
+      </div>`;
+    renderFooter(app, 0);
+    return;
+  }
+
+  const noPoints   = cards.filter(c => c.pts === null);
+  const withPts    = cards.filter(c => c.pts !== null);
+  const noAssignee = withPts.filter(c => c.assignees.length === 0);
+  const wip        = withPts;
+
+  const teamPts = wip.reduce((s, c) => s + c.pts, 0);
+
+  const byStatus = {};
+  CONFIG.WIP_STATUSES.forEach(s => { byStatus[s] = { pts: 0, count: 0 }; });
+  wip.forEach(c => {
+    if (byStatus[c.status]) {
+      byStatus[c.status].pts   += c.pts;
+      byStatus[c.status].count += 1;
+    }
+  });
+
+  const devMap = {};
+  wip.forEach(c => {
+    c.assignees.forEach(dev => {
+      if (!devMap[dev]) devMap[dev] = { pts: 0, cards: [] };
+      devMap[dev].pts += c.pts;
+      devMap[dev].cards.push(c);
+    });
+  });
+
+  const teamCls   = alertCls(teamPts, CONFIG.CAPACITY.TEAM);
+  const teamDelta = teamPts - CONFIG.CAPACITY.TEAM;
+  const validPts  = byStatus['Em validação']?.pts ?? 0;
+  const validPct  = teamPts > 0 ? validPts / teamPts : 0;
+  const validAlert = validPct > CONFIG.VALIDATION_ALERT;
+
+  const knownDevs   = Object.keys(CONFIG.CAPACITY).filter(k => k !== 'TEAM');
+  const unknownDevs = Object.keys(devMap).filter(d => !knownDevs.includes(d));
+
+  function devSection(devName, isKnown) {
+    const info = devMap[devName] ?? { pts: 0, cards: [] };
+    const cap  = CONFIG.CAPACITY[devName];
+    const cls  = isKnown ? alertCls(info.pts, cap) : 'green';
+    const delta = isKnown ? info.pts - cap : 0;
+    const initials = devName.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    const avatarBg = cls === 'green' ? 'rgba(34,197,94,.14)' : cls === 'yellow' ? 'rgba(234,179,8,.14)' : 'rgba(239,68,68,.14)';
+
+    const progressHtml = isKnown ? `
+      <div class="dev-bar-wrap">
+        <div class="dev-bar-lbl">
+          <span>WIP atual</span>
+          <span class="val" style="color:var(--${cls})">${info.pts} pts</span>
+        </div>
+        ${bar(info.pts, cap, cls)}
+        <div class="bar-scale"><span>0</span><span>${cap} pts</span></div>
+        ${delta > 0 ? `<div class="delta">+${delta} pts acima do limite</div>` : ''}
+      </div>` : '';
+
+    return `
+    <div class="section">
+      <div class="sec-hd" onclick="toggle('dev-${devName}')">
+        <div class="sec-left">
+          <div class="avatar" style="background:${avatarBg};color:var(--${cls})">${initials}</div>
+          <span class="dev-name-lbl">${esc(devName)}</span>
+          ${!isKnown ? `<span style="font-size:10px;color:var(--text-muted)">(sem capacity)</span>` : ''}
+        </div>
+        <div class="sec-right">
+          ${isKnown ? `<span class="pill ${cls}" style="font-size:10px;padding:2px 8px">${alertLabel(info.pts, cap)}</span>` : ''}
+          <span class="dev-pts-lbl">${info.pts}${isKnown ? '/'+cap : ''} pts</span>
+          <span class="chev open" id="chev-dev-${devName}">▶</span>
+        </div>
+      </div>
+      <div class="sec-body" id="body-dev-${devName}">
+        ${progressHtml}
+        ${cardList(info.cards)}
+      </div>
+    </div>`;
+  }
+
+  function warnSection(id, label, items) {
+    if (!items.length) return '';
+    return `
+    <div class="warn-sec">
+      <div class="warn-hd" onclick="toggle('${id}')">
+        <div class="warn-title">⚠ ${label} <span class="warn-cnt">${items.length}</span></div>
+        <span class="chev" id="chev-${id}">▶</span>
+      </div>
+      <div class="warn-body" style="display:none" id="body-${id}">
+        <div style="margin-top:10px">${cardList(items)}</div>
+      </div>
+    </div>`;
+  }
+
+  const now = new Date().toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+
+  app.innerHTML = `
+    <div class="team-card">
+      <div class="team-top">
+        <div>
+          <div class="metric-label">WIP Total · Time</div>
+          <div class="metric-num" style="color:var(--${teamCls})">${teamPts}</div>
+          <div class="metric-sub">de ${CONFIG.CAPACITY.TEAM} pts · ${wip.length} card${wip.length !== 1 ? 's' : ''}</div>
+          ${teamDelta > 0 ? `<div class="delta">+${teamDelta} pts acima do limite</div>` : ''}
+        </div>
+        <div><div class="pill ${teamCls}">${alertLabel(teamPts, CONFIG.CAPACITY.TEAM)}</div></div>
+      </div>
+      ${bar(teamPts, CONFIG.CAPACITY.TEAM, teamCls)}
+      <div class="cols">
+        ${CONFIG.WIP_STATUSES.map(s => {
+          const d  = byStatus[s];
+          const isV = s === 'Em validação';
+          const pct = teamPts > 0 ? Math.round((d.pts / teamPts) * 100) : 0;
+          const al  = isV && validAlert;
+          return `
+          <div class="col-block ${al ? 'alert' : ''}">
+            <div class="col-name">${esc(s)} ${al ? '<span class="tri">▲</span>' : ''}</div>
+            <div class="col-pts">${d.pts}</div>
+            <div class="col-cards">${d.count} card${d.count !== 1 ? 's' : ''}</div>
+            ${isV ? `<div class="col-pct">${pct}% do WIP${al ? ' · gargalo' : ''}</div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="sec-lbl">Por desenvolvedor</div>
+    ${knownDevs.map(d => devSection(d, true)).join('')}
+    ${unknownDevs.map(d => devSection(d, false)).join('')}
+
+    ${warnSection('no-assignee', 'Sem responsável', noAssignee)}
+    ${warnSection('no-pts',      'Sem pontuação',   noPoints)}
+
+    <div class="ft">
+      <span class="ft-ts">atualizado ${now}</span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="ft-reset" onclick="resetToken()">Redefinir token</button>
+        <span class="ft-cnt">${cards.length} cards totais</span>
+      </div>
+    </div>`;
+}
+
+function resetToken() {
+  clearToken();
+  document.getElementById('refreshBtn').style.display = 'none';
+  showSetup();
+}
+
+// ── Init ───────────────────────────────────────────────────────
+
+async function init() {
+  const token = getToken();
+  if (!token) { showSetup(); return; }
+
+  const app = document.getElementById('app');
+  const dot = document.getElementById('dot');
+  document.getElementById('refreshBtn').style.display = 'inline-block';
+
+  app.innerHTML = `<div class="msg"><div class="spinner"></div>Carregando dados do Notion…</div>`;
+  dot.style.background = 'var(--yellow)';
+  dot.style.animation  = 'blink 2.4s ease-in-out infinite';
+
+  try {
+    const pages = await fetchWIP(token);
+    const cards = pages.map(parsePage);
+    dot.style.background = 'var(--green)';
+    render(cards);
+  } catch (e) {
+    dot.style.background = 'var(--red)';
+    dot.style.animation  = 'none';
+
+    // If unauthorized, clear token and show setup again
+    if (e.message.includes('401') || e.message.includes('403')) {
+      clearToken();
+      showSetup('Token inválido ou sem acesso ao banco. Verifique e tente novamente.');
+      return;
+    }
+
+    app.innerHTML = `
+      <div class="msg" style="color:var(--red)">
+        <span>✕ Erro ao carregar dados</span>
+        <span style="color:var(--text-muted);font-size:11px;max-width:420px;text-align:center">${esc(e.message)}</span>
+        <button class="btn" onclick="init()" style="margin-top:4px">Tentar novamente</button>
+      </div>`;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
